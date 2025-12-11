@@ -1,0 +1,37 @@
+.bg-success-soft {
+  --dashui-bg-opacity: 1;
+  background-color: #CFC4F2 !important;
+}
+.project-overview-card {
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfbfd 100%);
+  box-shadow: 0 6px 18px rgba(34, 41, 47, 0.06);
+}
+
+.project-stats .card {
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 6px 12px rgba(34,41,47,0.05);
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.35rem 0.55rem;
+}
+
+@media (max-width: 767px) {
+  .project-stats { order: 2; }
+}
+
+/* ensure audio embed fits editor width */
+.ql-editor audio {
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  display: block;
+  margin: 8px 0;
+}
+.ql-audio-embed {
+  margin: 8px 0;
+  display: block;
+}

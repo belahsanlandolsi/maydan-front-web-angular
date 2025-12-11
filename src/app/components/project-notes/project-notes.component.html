@@ -1,0 +1,172 @@
+<div class="app-content-area">
+  <div class="container mx-auto px-4">
+    <!-- Hero / header -->
+    <div class="rounded-lg overflow-hidden mb-6"
+         style="background: linear-gradient(180deg, rgba(136,98,244,0.18) 0%, rgba(136,98,244,0.06) 60%);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="py-6 md:py-8">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="rounded-full w-12 h-12 flex items-center justify-center bg-white/60 shadow-sm">
+                <svg class="w-7 h-7 text-[#8862F4]" fill="none" stroke="currentColor" stroke-width="1.5"
+                     viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                </svg>
+              </div>
+
+              <div>
+                <h1 class="text-2xl md:text-3xl font-semibold text-gray-900 leading-tight">
+                  {{ projectName || 'Project Notes' }}
+                </h1>
+                <p class="text-sm text-gray-600 mt-0.5">Overview, notes and discussion for this project</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-[#8862F4] text-white text-sm font-medium shadow-sm hover:brightness-95 transition"
+                      (click)="showCreate()">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Create note
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="mt-6">
+            <nav class="flex space-x-2 overflow-x-auto" aria-label="Tabs">
+              <a
+                [routerLink]="['overview']"
+                routerLinkActive="tab-active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="px-3 py-2 text-sm rounded-md whitespace-nowrap text-gray-600 hover:text-gray-900 hover:bg-white/50 transition"
+                >Project Overview</a>
+
+              <a
+                [routerLink]="['create']"
+                routerLinkActive="tab-active"
+                class="px-3 py-2 text-sm rounded-md whitespace-nowrap text-gray-600 hover:text-gray-900 hover:bg-white/50 transition"
+                >Create Note</a>
+
+              <a
+                [routerLink]="['previous']"
+                routerLinkActive="tab-active"
+                class="px-3 py-2 text-sm rounded-md whitespace-nowrap text-gray-600 hover:text-gray-900 hover:bg-white/50 transition"
+                >Previous Notes</a>
+
+              <a
+                [routerLink]="['comments']"
+                routerLinkActive="tab-active"
+                class="px-3 py-2 text-sm rounded-md whitespace-nowrap text-gray-600 hover:text-gray-900 hover:bg-white/50 transition"
+                >Comments</a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="p-6 md:p-8">
+          <div class="space-y-6">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100">Project Details </h2>
+            </div>
+
+            <div class="space-y-4">
+              <router-outlet></router-outlet>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- BACKDROP -->
+<div
+  *ngIf="offcanvasOpen"
+  (click)="closeOffcanvas()"
+  class="fixed inset-0 bg-black bg-opacity-40 z-40 transition-opacity"
+  aria-hidden="true"
+></div>
+
+<!-- OFFCANVAS PANEL -->
+<div
+  id="offcanvasRight"
+  class="fixed top-0 right-0 h-full w-full md:w-[600px] bg-white dark:bg-gray-900 shadow-lg z-50 transform transition-transform duration-300 ease-in-out"
+  [class.translate-x-0]="offcanvasOpen"
+  [class.translate-x-full]="!offcanvasOpen"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="h-full overflow-y-auto">
+    <div class="px-4 pt-4 pb-6">
+      <div class="flex items-start justify-between mb-4">
+        <h3 class="text-lg font-semibold">
+          {{ editingProject ? 'Edit Project' : 'Create Project' }}
+        </h3>
+        <button type="button" (click)="closeOffcanvas()" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 text-2xl leading-none">
+          &times;
+        </button>
+      </div>
+
+      <form #projectFormRef="ngForm" (ngSubmit)="onProjectSubmit(projectFormRef)" novalidate class="space-y-4">
+
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-gray-700">Name <span class="text-red-500">*</span></label>
+          <input
+            name="name"
+            ngModel
+            required
+            type="text"
+            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8862F4]/40"
+            placeholder="Enter project name"
+            [(ngModel)]="projectForm.name"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-gray-700">Description</label>
+          <textarea
+            name="description"
+            ngModel
+            rows="4"
+            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8862F4]/40"
+            placeholder="Project description"
+            [(ngModel)]="projectForm.description"
+          ></textarea>
+        </div>
+
+        <input type="hidden" name="organizationId" [ngModel]="organizationId ?? null" />
+
+        <div *ngIf="createError" class="mt-2">
+          <div class="rounded-md bg-red-50 px-4 py-3 text-red-700">{{ createError }}</div>
+        </div>
+
+        <div class="flex items-center gap-3 mt-4">
+          <button
+            class="inline-flex items-center px-4 py-2 rounded-md bg-[#8862F4] hover:bg-[#7754d8] text-white shadow-sm transition"
+            type="submit"
+            [disabled]="creating"
+          >
+            <svg *ngIf="creating" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+            </svg>
+            {{ editingProject ? 'Update' : 'Create' }}
+          </button>
+
+          <button type="button" (click)="closeOffcanvas()" class="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">
+            Close
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

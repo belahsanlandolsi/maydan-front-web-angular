@@ -1,0 +1,130 @@
+<main class="min-h-screen flex items-center justify-center bg-[var(--dashui-body-bg,#f1f5f9)]">
+  <div class="w-full px-4">
+    <div class="flex items-center justify-center min-h-[100vh]">
+      <div class="w-full sm:w-10/12 md:w-8/12 lg:w-6/12 xl:w-5/12 2xl:w-4/12 py-8 relative">
+
+<!-- replace the top-right block by this -->
+<!-- <div class="fixed top-6 right-6 z-50">
+  <div class="relative">
+    <button
+      #themeBtn
+      (click)="toggleThemeMenu()"
+      class="inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 focus:outline-none z-50"
+      [attr.aria-expanded]="themeMenuOpen ? 'true' : 'false'"
+      aria-haspopup="true"
+      aria-label="Toggle theme (auto)"
+      type="button"
+    >
+      <i class="bi theme-icon-active" aria-hidden="true" style="font-size:1rem;line-height:1;"></i>
+      <svg class="w-4 h-4 text-gray-600 dark:text-gray-200" fill="currentColor" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <path d="M8 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM8 0a.5.5 0 0 1 .5.5V2a.5.5 0 0 1-1 0V.5A.5.5 0 0 1 8 0zm0 14a.5.5 0 0 1 .5.5V16a.5.5 0 0 1-1 0v-1.5a.5.5 0 0 1 .5-.5zM2.343 2.343a.5.5 0 0 1 .707 0L4 3.293a.5.5 0 1 1-.707.707L2.343 3.05a.5.5 0 0 1 0-.707zM12 12a.5.5 0 0 1 .707 0l1.293 1.293a.5.5 0 0 1-.707.707L12 12.707a.5.5 0 0 1 0-.707zM0 8a.5.5 0 0 1 .5-.5H2a.5.5 0 0 1 0 1H.5A.5.5 0 0 1 0 8zm14 0a.5.5 0 0 1 .5-.5H16a.5.5 0 0 1 0 1h-1.5a.5.5 0 0 1-.5-.5zM2.343 13.657a.5.5 0 0 1 .707 0L4 14.707a.5.5 0 0 1-.707.707L2.343 14.364a.5.5 0 0 1 0-.707zM12 2a.5.5 0 0 1 .707 0L13.999 3.293a.5.5 0 0 1-.707.707L12 2.707a.5.5 0 0 1 0-.707z"></path>
+      </svg>
+      <span class="sr-only">Toggle theme</span>
+    </button> -->
+
+    <!-- menu stays the same -->
+    <!-- <div
+      #themeMenu
+      *ngIf="themeMenuOpen"
+      (click)="$event.stopPropagation()"
+      class="absolute right-0 mt-2 w-44 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg py-1 z-50"
+      role="menu"
+      aria-labelledby="theme-button"
+    >
+      <button type="button" (click)="setTheme('light')" class="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-700" role="menuitem">
+        <i class="bi theme-icon bi-sun-fill"></i>
+        <span class="ml-2">Light</span>
+      </button>
+      <button type="button" (click)="setTheme('dark')" class="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-700" role="menuitem">
+        <i class="bi theme-icon bi-moon-stars-fill"></i>
+        <span class="ml-2">Dark</span>
+      </button>
+      <button type="button" (click)="setTheme('auto')" class="w-full text-left px-3 py-2 flex items-center gap-2 bg-gray-50 dark:bg-gray-700" role="menuitem">
+        <i class="bi theme-icon bi-circle-half"></i>
+        <span class="ml-2">Auto</span>
+      </button>
+    </div>
+  </div>
+</div> -->
+
+
+        <!-- card -->
+        <div class="bg-white dark:bg-gray-900 rounded-xl shadow-smooth-md overflow-hidden">
+          <div class="p-6">
+            <div class="flex items-center mb-3">
+              <img src="/images/brand/logo/brand-logo2.png" alt="Logo" class="mr-2 h-12">
+              <img src="/images/brand/logo/brandname.png" alt="Brand Name" class="h-10">
+            </div>
+
+            <!-- form -->
+            <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm)" novalidate>
+              <!-- email -->
+              <div class="mb-4">
+                <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Username or email</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="w-full rounded-md px-3 py-2 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30 text-sm"
+                  placeholder="Email address here"
+                  required email ngModel
+                />
+                <div class="text-red-600 mt-1 text-sm" *ngIf="loginForm.submitted || loginForm.controls['email']?.touched">
+                  <small *ngIf="loginForm.controls['email']?.errors?.['required']">Email is required</small>
+                  <small *ngIf="loginForm.controls['email']?.errors?.['email']">Enter a valid email</small>
+                </div>
+              </div>
+
+              <!-- password -->
+              <div class="mb-4">
+                <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="w-full rounded-md px-3 py-2 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30 text-sm"
+                  placeholder="**************"
+                  required minlength="6" ngModel
+                />
+                <div class="text-red-600 mt-1 text-sm" *ngIf="loginForm.submitted || loginForm.controls['password']?.touched">
+                  <small *ngIf="loginForm.controls['password']?.errors?.['required']">Password is required</small>
+                  <small *ngIf="loginForm.controls['password']?.errors?.['minlength']">Minimum 6 characters</small>
+                </div>
+              </div>
+
+              <!-- submit -->
+              <div>
+                <div class="grid">
+                  <button
+                    type="submit"
+                    class="w-full inline-flex items-center justify-center px-4 py-2 rounded-md bg-[#8961f5] hover:bg-[#7a4ced] text-white font-semibold text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                    [disabled]="loading"
+                  >
+                    <span *ngIf="loading" class="inline-flex items-center mr-2">
+                      <svg class="w-4 h-4 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                      </svg>
+                    </span>
+                    <span class="text-sm">{{ loading ? 'Signing in...' : 'Sign in' }}</span>
+                  </button>
+                </div>
+
+                <div class="mt-4 md:flex md:justify-between md:items-center">
+                  <div class="mb-2 md:mb-0">
+                    <a routerLink="/register" class="text-sm text-[#8961f5] hover:underline">Create An Account</a>
+                  </div>
+                  <div>
+                    <a routerLink="/forgetpassword" class="text-sm text-gray-700 dark:text-gray-300 hover:underline">Forgot your password?</a>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>

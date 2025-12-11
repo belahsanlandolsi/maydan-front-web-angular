@@ -1,0 +1,27 @@
+<!-- toast-container.component.html -->
+<div class="toast-container">
+  <ng-container *ngFor="let t of (toastService.changes || toastService.toasts$) | async">
+    <div
+      class="toast"
+      [ngClass]="('toast-' + t.severity) + ' ' + wrapperClass(t.severity)"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="text-xl mr-3">{{ icon(t.severity) }}</div>
+
+      <div class="toast-content">
+        <div class="toast-title" *ngIf="t.summary">{{ t.summary }}</div>
+        <div class="toast-message" [innerHTML]="t.detail"></div>
+
+        <!-- Confirm buttons -->
+        <div *ngIf="t.confirm" class="toast-confirm-actions">
+          <button class="btn-confirm-yes" (click)="onConfirm(t, true)">Yes</button>
+          <button class="btn-confirm-no" (click)="onConfirm(t, false)">No</button>
+        </div>
+      </div>
+
+      <!-- normal dismiss button (not shown for confirm toasts) -->
+      <button *ngIf="!t.confirm" aria-label="Dismiss" (click)="dismiss(t.id)" class="ml-3 text-gray-600 hover:text-gray-800">×</button>
+    </div>
+  </ng-container>
+</div>

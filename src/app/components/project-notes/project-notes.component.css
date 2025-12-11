@@ -1,0 +1,10 @@
+.bg-success-soft {
+  --dashui-bg-opacity: 1;
+  background-color: #CFC4F2 !important;
+}
+.tab-active {
+  color: #5b21b6; /* deep purple for active */
+  background: linear-gradient(90deg, rgba(211,168,227,0.22), rgba(211,168,227,0.08));
+  border-bottom: 2px solid #D3A8E3;
+  font-weight: 600;
+}

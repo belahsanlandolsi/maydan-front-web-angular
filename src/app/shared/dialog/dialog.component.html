@@ -1,0 +1,24 @@
+<div *ngIf="dialog" class="dialog-backdrop">
+  <div class="dialog-box">
+
+    <h2 class="dialog-title">{{ dialog.title }}</h2>
+    <p class="dialog-message">{{ dialog.message }}</p>
+
+    <div class="dialog-inputs">
+      <div *ngFor="let field of dialog.fields">
+        <label>{{ field.label }}</label>
+        <input
+          [(ngModel)]="field.value"
+          [type]="field.type || 'text'"
+          class="dialog-input"
+        />
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button (click)="handleSubmit()" class="yes">OK</button>
+      <button (click)="handleCancel()" class="no">Cancel</button>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,148 @@
+/* project card styles */
+.project-card {
+  transition: transform .12s ease, box-shadow .12s ease;
+  border-radius: 10px;
+  border: 1px solid rgba(15,23,42,0.04);
+}
+.project-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 30px rgba(20, 40, 80, 0.06);
+}
+
+/* avatar / icon */
+.project-avatar { width: 56px; height: 56px; flex: 0 0 56px; display:flex; align-items:center; justify-content:center; }
+.project-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(135deg, #A295DE 0%, #D4CEF2 100%);
+
+  color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+.project-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  max-height: 2.6em; /* allow two lines */
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}.project-desc {
+  font-size: 0.92rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 4px;
+  color: #6b7280; /* muted */
+}
+
+/* created date small */
+.created-date { font-size: 0.78rem; color: #6b7280; }
+/**/
+
+
+
+/* Controls row wrapper */
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px; /* small offset so controls sit a touch lower than title */
+}
+
+/* Header text tweaks (optional, for better balance) */
+.header-title { font-weight: 700; letter-spacing: -0.2px; }
+.header-sub { margin-top: 2px; color: #6b7280; }
+
+/* Segmented pill toggle */
+.segmented-toggle {
+  display: inline-flex;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(13,110,253,0.08);
+  box-shadow: 0 6px 18px rgba(11,66,145,0.04);
+  line-height: 1;
+}
+
+.seg-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-width: 86px;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: #0b5ed7;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* small screens: hide text and keep icons */
+.seg-label { display: inline-block; }
+@media (max-width: 420px) {
+  .seg-btn { padding: 8px 10px; min-width: 52px; }
+  .seg-label { display: none; }
+}
+
+/* divider */
+.seg-btn:not(:last-child) { border-right: 1px solid rgba(11,92,197,0.04); }
+
+/* active/focus styles */
+.seg-btn.active {
+  background: linear-gradient(180deg, rgba(13,110,253,0.06), rgba(13,110,253,0.02));
+  color: #063a8a;
+  box-shadow: inset 0 -2px 0 rgba(11,92,197,0.06);
+  transform: translateY(-1px);
+}
+.seg-btn:focus {
+  outline: 3px solid rgba(13,110,253,0.12);
+  outline-offset: 2px;
+  box-shadow: 0 6px 18px rgba(11,66,145,0.06);
+}
+.segmented-toggle svg { width: 16px; height: 16px; }
+
+/* Create split button */
+.create-split { display: inline-flex; align-items: center; gap: 6px; }
+.create-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 8px 22px rgba(13,110,253,0.06);
+  border: 0;
+}
+.create-menu-btn {
+  border-radius: 999px;
+  padding: 8px 10px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 420px) {
+  .create-text { display: none; }
+}
+
+/* Optional: small visual harmony with your tags/badges */
+.badge.bg-light.text-primary { background: rgba(13,110,253,0.08); color: #630bd7; }
+
+/* If you prefer controls placed below the title on small screens, uncomment: */
+/*
+@media (max-width: 768px) {
+  .controls-row { justify-content: flex-start; margin-top: 12px; }
+  .col-lg-8 { margin-bottom: 8px; }
+}
+*/

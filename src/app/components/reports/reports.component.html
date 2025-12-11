@@ -1,0 +1,268 @@
+<div class="app-content-area">
+  <div class="container mx-auto px-4">
+
+    <!-- header and search -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div>
+        <h3 class="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-1">Reports</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-300">All reports — search, filter and act on reports</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 items-center">
+        <div class="flex-1 min-w-[200px]">
+          <input
+            type="search"
+            [(ngModel)]="q"
+            (input)="onSearchInput()"
+            placeholder="Search reports..."
+            class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-400/30 transition"
+          />
+        </div>
+        <div class="min-w-[160px]">
+          <select
+            [(ngModel)]="status"
+            (change)="loadReports()"
+            class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400/30 transition"
+          >
+            <option value="">All status</option>
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+        <button
+          class="px-4 py-2 text-white rounded-lg shadow transition"
+          [ngStyle]="{'background-color':'#8961f5'}"
+          (click)="openCreateOffcanvas()"
+        >
+          New report
+        </button>
+      </div>
+    </div>
+
+    <!-- loading / error -->
+    <div *ngIf="loading" class="flex justify-center py-10">
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500"></div>
+    </div>
+    <div *ngIf="error" class="mb-4 rounded-lg bg-red-50 border border-red-100 text-red-700 px-4 py-3">
+      {{ error }}
+    </div>
+
+    <!-- report list -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div *ngIf="!loading && reports?.length === 0" class="col-span-full">
+        <div class="rounded-lg bg-gray-100 dark:bg-gray-800 p-6 text-center text-gray-600 dark:text-gray-300">
+          No reports found.
+        </div>
+      </div>
+
+      <ng-container *ngIf="!loading">
+        <div *ngFor="let r of reports" class="col-12">
+          <div
+            class="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-lg transition hover:scale-[1.01] flex flex-col h-full relative p-4"
+          >
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h5 class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{{ r.name }}</h5>
+                <small class="text-gray-500 dark:text-gray-400">{{ r.createdAt | date:'medium' }}</small>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-purple-700 dark:bg-gray-700 dark:text-purple-300">
+                  {{ r.status || 'N/A' }}
+                </span>
+              </div>
+            </div>
+
+            <p class="text-xs text-gray-600 dark:text-gray-300 mb-4 truncate" title="{{ r.description }}">
+              {{ r.description || 'No description' }}
+            </p>
+
+            <div class="mt-auto flex flex-wrap gap-2">
+              <button
+                class="px-3 py-1 text-xs font-medium border border-purple-600 text-purple-600 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-800 transition"
+                [routerLink]="['/reports', r.id]"
+                (click)="$event.stopPropagation()"
+              >
+                View
+              </button>
+
+              <button
+                class="px-3 py-1 text-xs font-medium border border-gray-400 text-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                (click)="onDownloadPdf(r); $event.stopPropagation()"
+              >
+                Download
+              </button>
+            </div>
+
+            <a class="absolute inset-0" [routerLink]="['/home/reports', r.id]" aria-label="Open report details"></a>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- pagination -->
+    <div class="flex justify-between items-center mt-6">
+      <small class="text-gray-500 dark:text-gray-400">Showing {{ reports?.length || 0 }} reports</small>
+      <div class="flex gap-2">
+        <button
+          class="px-3 py-1 text-sm rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+          [disabled]="offset === 0"
+          (click)="prevPage()"
+        >
+          Prev
+        </button>
+        <button
+          class="px-3 py-1 text-sm rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+          (click)="nextPage()"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BACKDROP -->
+<div
+  class="fixed inset-0 bg-black bg-opacity-40 z-40 transition-opacity"
+  *ngIf="createPanelOpen"
+  (click)="closeCreateOffcanvas()"
+></div>
+
+<!-- Offcanvas panel -->
+<div
+  class="fixed top-0 right-0 h-full w-full md:w-[640px] bg-white dark:bg-gray-900 shadow-lg transform transition-transform z-50"
+  [class.translate-x-full]="!createPanelOpen"
+  [class.translate-x-0]="createPanelOpen"
+  [class.pointer-events-none]="!createPanelOpen"
+>
+  <div class="p-6 flex flex-col h-full overflow-y-auto">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-semibold">{{ editingReportId ? 'Edit Report' : 'Create Report' }}</h3>
+      <button class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-200" (click)="closeCreateOffcanvas()">&times;</button>
+    </div>
+
+    <div *ngIf="createError" class="mb-4 rounded-lg bg-red-50 border border-red-100 text-red-700 px-4 py-2">{{ createError }}</div>
+    <div *ngIf="createSuccess" class="mb-4 rounded-lg bg-green-50 border border-green-100 text-green-700 px-4 py-2">{{ createSuccess }}</div>
+
+    <form (ngSubmit)="submitCreate()" #createForm="ngForm" class="space-y-4">
+      <!-- Report name -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Report name <span class="text-red-500">*</span></label>
+        <input
+          type="text"
+          class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400/30 transition"
+          [(ngModel)]="createModel.name"
+          name="name"
+          required
+          placeholder="Report title"
+        />
+      </div>
+
+      <!-- Organization & Project -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Organization <span class="text-red-500">*</span></label>
+          <select
+            [(ngModel)]="createModel.organization_id"
+            name="organization"
+            required
+            (change)="onOrgSelected(createModel.organization_id)"
+            class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400/30 transition"
+          >
+            <option [ngValue]="''">Select organization...</option>
+            <option *ngFor="let o of orgs" [ngValue]="o.id">{{ o.name }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Project <span class="text-red-500">*</span></label>
+          <select
+            [(ngModel)]="createModel.projectId"
+            name="project"
+            required
+            (change)="onProjectSelected(createModel.projectId)"
+            class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400/30 transition"
+          >
+            <option [ngValue]="''">Select project...</option>
+            <option *ngFor="let p of projectsForOrg" [ngValue]="p.id">{{ p.name }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Template & Status -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Template (optional)</label>
+          <select
+            [(ngModel)]="createModel.templateId"
+            name="template"
+            class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400/30 transition"
+          >
+            <option [ngValue]="''">No template</option>
+            <option *ngFor="let t of templatesForOrg" [ngValue]="t.id">{{ t.name }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
+          <select
+            [(ngModel)]="createModel.status"
+            name="status"
+            class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400/30 transition"
+          >
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description / Notes (optional)</label>
+        <textarea
+          [(ngModel)]="createModel.description"
+          name="desc"
+          rows="3"
+          placeholder="Short description"
+          class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400/30 transition"
+        ></textarea>
+      </div>
+
+      <!-- Notes list -->
+      <div *ngIf="notesForProject?.length">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select notes to include</label>
+        <div class="border rounded-lg p-2 max-h-64 overflow-y-auto space-y-2">
+          <div *ngFor="let n of notesForProject; let i = index" class="flex items-start gap-2">
+            <input
+              *ngIf="n.id"
+              type="checkbox"
+              [id]="'note-'+n.id"
+              [checked]="isNoteSelected(n.id)"
+              (change)="toggleNoteSelection(n.id, $any($event.target).checked)"
+              class="mt-1 h-4 w-4 text-purple-600 border-gray-300 rounded focus:ring-purple-400/30"
+            />
+            <input *ngIf="!n.id" type="checkbox" disabled class="mt-1 h-4 w-4 text-gray-400 border-gray-300 rounded" />
+            <label [for]="'note-'+(n.id || ('tmp-'+i))" class="text-sm flex-1">
+              <strong class="block text-gray-900 dark:text-gray-100">{{ n.name || ('Note ' + (i + 1)) }}</strong>
+              <span class="text-gray-500 dark:text-gray-400 text-xs">
+                {{ (n.date || n.createdAt) | date:'short' }} &mdash;
+                {{ (n.content || '') | slice:0:120 }}{{ ((n.content || '').length) > 120 ? '...' : '' }}
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form actions -->
+      <div class="flex justify-end gap-2 mt-4">
+        <button type="button" (click)="closeCreateOffcanvas()" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition">Cancel</button>
+        <button type="submit" [disabled]="creating" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition flex items-center gap-2">
+          <span *ngIf="creating" class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+          {{ editingReportId ? 'Save changes' : 'Create Report' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

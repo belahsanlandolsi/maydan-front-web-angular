@@ -1,0 +1,85 @@
+<div class="p-6 space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <h3 class="text-2xl font-semibold text-gray-800">Users</h3>
+
+
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="py-10 text-center text-gray-500 text-lg">
+    Loading users…
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!loading && users.length === 0" class="py-10 text-center text-gray-500 text-lg">
+    No users found.
+  </div>
+
+  <!-- Users list -->
+  <div *ngIf="users.length > 0" class="space-y-4">
+
+    <div
+      *ngFor="let u of users; trackBy: trackById"
+      class="p-4 bg-white border rounded-xl shadow-sm hover:shadow-md transition flex items-center justify-between"
+    >
+
+      <!-- Left: Avatar + info -->
+      <div class="flex items-center gap-4">
+        <!-- Avatar -->
+        <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-lg font-semibold text-indigo-700">
+          {{ (u.name || u.email || 'U').charAt(0) | uppercase }}
+        </div>
+
+        <!-- Name + Email -->
+        <div>
+          <div class="font-medium text-gray-900 text-lg">
+            {{ u.name || '—' }}
+          </div>
+          <div class="text-sm text-gray-500">{{ u.email }}</div>
+        </div>
+      </div>
+
+      <!-- Right: Status + Actions -->
+      <div class="flex items-center gap-4">
+
+        <!-- Status dropdown -->
+        <select
+          class="px-3 py-1.5 rounded-lg border text-sm bg-gray-50 hover:bg-white transition focus:ring-2 focus:ring-indigo-300"
+          [ngModel]="u.status"
+          (change)="updateUserStatus(u, $event)"
+          [disabled]="updatingUserId === u.id"
+        >
+          <option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</option>
+        </select>
+
+        <!-- Buttons -->
+        <div class="flex items-center gap-2">
+
+          <!-- Edit -->
+          <button
+            class="px-3 py-1.5 rounded-lg border text-sm hover:bg-gray-50 transition disabled:opacity-40"
+            (click)="openEdit(u)"
+            [disabled]="updatingUserId === u.id"
+          >
+            Edit
+          </button>
+
+          <!-- Delete -->
+          <button
+            class="px-3 py-1.5 rounded-lg bg-red-100 border border-red-300 text-red-700 text-sm hover:bg-red-200 transition disabled:opacity-40"
+            (click)="confirmDelete(u)"
+            [disabled]="deletingUserId === u.id"
+          >
+            <span *ngIf="deletingUserId === u.id">Deleting…</span>
+            <span *ngIf="deletingUserId !== u.id">Delete</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,129 @@
+/* ========== Toast Container (top-right corner like PrimeNG) ========== */
+.toast-container {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+/* ========== Toast Base Style ========== */
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 280px;
+  max-width: 380px;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  font-family: 'Inter', system-ui, sans-serif;
+  animation: slideIn 0.3s ease, fadeOut 0.3s ease 3s forwards;
+  position: relative;
+}
+
+/* ========== Type Colors (like PrimeNG) ========== */
+.toast-success {
+  background-color: #ecfdf5; /* emerald-50 */
+  border-left: 6px solid #10b981; /* emerald-500 */
+  color: #065f46; /* emerald-700 */
+}
+
+.toast-info {
+  background-color: #eff6ff; /* blue-50 */
+  border-left: 6px solid #3b82f6; /* blue-500 */
+  color: #1e3a8a; /* blue-900 */
+}
+
+.toast-warn {
+  background-color: #fffbeb; /* amber-50 */
+  border-left: 6px solid #f59e0b; /* amber-500 */
+  color: #78350f; /* amber-900 */
+}
+
+.toast-error {
+  background-color: #fef2f2; /* red-50 */
+  border-left: 6px solid #ef4444; /* red-500 */
+  color: #7f1d1d; /* red-900 */
+}
+
+/* ========== Title + Message ========== */
+.toast-content {
+  flex: 1;
+}
+.toast-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+.toast-message {
+  font-size: 0.85rem;
+  line-height: 1.25rem;
+}
+
+/* ========== Close Button ========== */
+.toast button {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+.toast button:hover {
+  opacity: 1;
+}
+
+/* ========== Animations ========== */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+
+.toast-confirm-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  justify-content: flex-end;
+}
+
+.btn-confirm-yes {
+  background: #10b981; /* green */
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-confirm-yes:hover { opacity: 0.95; }
+
+.btn-confirm-no {
+  background: #ef4444; /* red */
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-confirm-no:hover { opacity: 0.95; }

@@ -1,1 +1,103 @@
+@import "bootstrap-icons/font/bootstrap-icons.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
 /* You can add global styles to this file, and also import other style files */
+/* small overrides to ensure primeng toast looks right with Tailwind */
+.member-avatar-md {
+  width: 50px;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 500;
+  font-size: 1.2rem;
+}
+/* Ensure table uses fixed layout and visible black borders */
+.ql-editor table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  table-layout: fixed !important;
+  border: 3px solid #000 !important;
+  background: #fff !important;
+}
+
+/* header cells and body cells: remove padding on td/th because we use inner div */
+.ql-editor table th,
+.ql-editor table td {
+  border: 2px solid #000 !important;
+  padding: 0 !important;
+  vertical-align: top !important;
+  box-sizing: border-box !important;
+}
+
+.ql-editor table th > div,
+.ql-editor table td > div {
+  display: block !important;
+  width: 100% !important;
+  padding: 10px !important;
+  min-height: 40px !important;
+  box-sizing: border-box !important;
+  word-break: break-word !important;
+}
+.ql-editor table td:empty::after,
+.ql-editor table th:empty::after {
+  content: "\00a0" !important;
+}
+
+/* header styling */
+.ql-editor table thead th {
+  background: #f8f8f8 !important;
+  font-weight: 700 !important;
+}
+/* Ensure table uses fixed layout and visible black borders */
+.note-content table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  table-layout: fixed !important;
+  border: 3px solid #000 !important;
+  background: #fff !important;
+}
+
+/* header cells and body cells: remove padding on td/th because we use inner div */
+.note-content table th,
+.note-content table td {
+  border: 2px solid #000 !important;
+  padding: 0 !important;
+  vertical-align: top !important;
+  box-sizing: border-box !important;
+}
+
+/* inner editable div inside each cell — full width and visible min-height */
+.note-content table th > div,
+.note-content table td > div {
+  display: block !important;
+  width: 100% !important;
+  padding: 10px !important;
+  min-height: 40px !important;
+  box-sizing: border-box !important;
+  word-break: break-word !important;
+}
+
+/* ensure empty cells show up */
+.note-content table td:empty::after,
+.note-content table th:empty::after {
+  content: "\00a0" !important;
+}
+
+/* header styling */
+.note-content table thead th {
+  background: #f8f8f8 !important;
+  font-weight: 700 !important;
+}
+/* ensure audio controls in expanded note are clickable */
+.note-content audio,
+.note-content audio * {
+  pointer-events: auto !important;
+  z-index: 5 !important;          /* bring to front of accidental low-z overlays */
+  position: relative !important;  /* avoid being behind absolutely positioned overlays */
+}
+

@@ -1,0 +1,105 @@
+<!-- sidebar.component.html (Tailwind) -->
+<div class="navbar-vertical nav-dashboard">
+  <!-- overlay shown only on small screens when sidebar is open (click to close) -->
+  <div
+    *ngIf="!collapsed"
+    class="fixed inset-0 bg-black/40 z-30 lg:hidden"
+    (click)="closeSidebar()"
+    aria-hidden="true"
+  ></div>
+
+  <!-- actual sidebar -->
+  <aside
+    class="fixed left-0 top-0 bottom-0 z-40 w-64 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 transform transition-transform duration-200 ease-in-out lg:relative lg:translate-x-0"
+    [class.-translate-x-full]="collapsed"
+    [class.translate-x-0]="!collapsed"
+  >
+    <!-- scroll area (data-simplebar preserved) -->
+    <div class="h-full overflow-y-auto" data-simplebar>
+      <!-- Brand -->
+      <div class="flex items-center gap-2 px-4 py-4">
+        <img src="/images/brand/logo/brand-logo2.png" alt="Logo" class="h-8 w-auto" />
+        <img src="/images/brand/logo/brandname.png" alt="Brand Name" class="h-6 w-auto" />
+      </div>
+
+      <!-- nav list -->
+      <nav class="px-2 pb-6">
+        <ul class="flex flex-col space-y-1" id="sideNavbar">
+
+          <!-- manager only -->
+          <li *ngIf="isManager" class="nav-item">
+            <a
+              (click)="closeSidebar(); goToOrganisationListForManager()"
+              [ngClass]="{'shadow-md shadow-purple-300 bg-purple-50': isActive('organization')}"
+              class="nav-link flex items-center gap-3 px-3 py-2 rounded-md text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+            >
+              <i class="nav-icon me-2 icon-xxs" data-feather="file"></i>
+              <span>Organization</span>
+            </a>
+          </li>
+
+          <!-- regular user only -->
+          <li *ngIf="isUser" class="nav-item">
+            <a
+              (click)="closeSidebar(); goToOrganisationListForUser()"
+              [ngClass]="{'shadow-md shadow-purple-300 bg-purple-50': isActive('ListeMyOrganazation')}"
+              [ngClass]="{'shadow-md shadow-purple-300 bg-purple-50': isActive('projectlist')}"
+              [ngClass]="{'shadow-md shadow-purple-300 bg-purple-50': isActive('project-notes')}"
+              [ngClass]="{'shadow-md shadow-purple-300 bg-purple-50': isActive('organisationlist')}"
+
+              class="nav-link flex items-center gap-3 px-3 py-2 rounded-md text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+            >
+              <i class="nav-icon me-2 icon-xxs" data-feather="file"></i>
+              <span>Organization</span>
+            </a>
+          </li>
+
+          <li *ngIf="isAdmin" class="nav-item">
+            <a
+              (click)="closeSidebar(); goToDashboard()"
+              [ngClass]="{'shadow-md shadow-purple-300 bg-purple-50': isActive('dashboard')}"
+              class="nav-link flex items-center gap-3 px-3 py-2 rounded-md text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+            >
+              <i class="nav-icon me-2 icon-xxs" data-feather="file"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+
+
+          <li *ngIf="isAdmin" class="nav-item">
+            <a
+              (click)="closeSidebar(); goTouserslist()"
+              [ngClass]="{'shadow-md shadow-purple-300 bg-purple-50': isActive('UsersList')}"
+              class="nav-link flex items-center gap-3 px-3 py-2 rounded-md text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+            >
+              <i class="nav-icon me-2 icon-xxs" data-feather="file"></i>
+              <span>Users List</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              (click)="closeSidebar(); goToReports()"
+              [ngClass]="{'shadow-md shadow-purple-300 bg-purple-50': isActive('reports')}"
+              class="nav-link flex items-center gap-3 px-3 py-2 rounded-md text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+            >
+              <i data-feather="clipboard" class="nav-icon me-2 icon-xxs"></i>
+              <span>Reports</span>
+            </a>
+          </li>
+
+          <li *ngIf="isManager" class="nav-item">
+            <a
+              (click)="closeSidebar(); goToAiService()"
+              [ngClass]="{'shadow-md shadow-purple-300 bg-purple-50': isActive('aisevice')}"
+              class="nav-link flex items-center gap-3 px-3 py-2 rounded-md text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200"
+            >
+              <i class="nav-icon me-2 icon-xxs" data-feather="file"></i>
+              <span>Ai Service</span>
+            </a>
+          </li>
+        </ul>
+
+      </nav>
+    </div>
+  </aside>
+</div>

@@ -1,0 +1,39 @@
+<!-- src/app/components/home/home.component.html -->
+<main id="main-wrapper"
+      class="flex h-screen bg-gray-50 dark:bg-gray-900">
+
+  <!-- NAVBAR -->
+  <header
+    class="fixed top-0 left-0 right-0 z-40
+           bg-white dark:bg-gray-800
+           border-b border-gray-200 dark:border-gray-700
+           h-16 flex items-center px-4 justify-between">
+
+    <app-navbar (toggleSidebar)="onToggleSidebar()" class="flex-1"></app-navbar>
+
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside
+    class="fixed top-16 left-0 z-30
+           w-64 h-[calc(100vh-4rem)]
+           bg-white dark:bg-gray-800
+           border-r border-gray-200 dark:border-gray-700
+           overflow-y-auto transition-transform duration-300"
+    [class.-translate-x-full]="sidebarCollapsed">
+
+    <app-sidebar
+      [collapsed]="sidebarCollapsed"
+      (close)="onSidebarClose()">
+    </app-sidebar>
+
+  </aside>
+
+  <div id="app-content"
+       class="flex-1 pt-20 p-6 overflow-y-auto transition-all duration-300 ease-in-out"
+       [class.pl-64]="!sidebarCollapsed"
+       [class.pl-0]="sidebarCollapsed">
+    <router-outlet></router-outlet>
+  </div>
+
+</main>

@@ -1,0 +1,15 @@
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center; 
+  margin-top: 20px;
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-logo img:first-child {
+  height: 32px;
+}
+
+.sidebar-logo img:last-child {
+  height: 28px;
+}

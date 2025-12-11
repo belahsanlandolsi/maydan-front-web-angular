@@ -1,0 +1,99 @@
+<div class="flex flex-col gap-6 p-6 lg:p-8 bg-slate-50 min-h-screen">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl lg:text-2xl font-semibold text-slate-900">
+        {{ organization?.name || 'Organization' }}
+      </h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Plan:
+        <span class="font-medium text-slate-900">
+          {{ organization?.plan }}
+        </span>
+        · Status:
+        <span class="font-medium text-slate-900">
+          {{ organization?.status }}
+        </span>
+      </p>
+    </div>
+
+    <a
+      [routerLink]="['/organizations', orgId, 'members']"
+      class="inline-flex items-center rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2"
+    >
+      Manage members
+    </a>
+  </div>
+
+  <div *ngIf="errorMessage" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">
+    {{ errorMessage }}
+  </div>
+
+  <div
+    *ngIf="loading"
+    class="flex items-center justify-center py-16 text-sm text-slate-500"
+  >
+    <span
+      class="mr-3 inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-violet-500"
+    ></span>
+    Loading organization overview...
+  </div>
+
+  <ng-container *ngIf="!loading && organization && dashboard">
+    <!-- Stats cards -->
+    <div class="grid gap-4 md:grid-cols-3">
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Members
+        </p>
+        <p class="mt-2 text-2xl font-semibold text-slate-900">
+          {{ dashboard.userCount }}
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Projects
+        </p>
+        <p class="mt-2 text-2xl font-semibold text-slate-900">
+          {{ dashboard.projectCount }}
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Templates
+        </p>
+        <p class="mt-2 text-2xl font-semibold text-slate-900">
+          {{ dashboard.templateCount }}
+        </p>
+      </div>
+    </div>
+
+    <!-- AI credits + plan -->
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
+          AI credits
+        </p>
+        <p class="mt-2 text-2xl font-semibold text-slate-900">
+          {{ organization.ai_credits | number }}
+        </p>
+        <p class="mt-1 text-xs text-slate-500">
+          Remaining AI units available for summaries, captions, and PDF generation.
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Plan
+        </p>
+        <p class="mt-2 text-lg font-semibold text-slate-900">
+          {{ organization.plan }}
+        </p>
+        <p class="mt-1 text-xs text-slate-500">
+          Upgrade plan to increase AI credits, members, and storage limits.
+        </p>
+      </div>
+    </div>
+  </ng-container>
+</div>

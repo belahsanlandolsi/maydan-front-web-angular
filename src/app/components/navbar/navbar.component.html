@@ -1,0 +1,77 @@
+<div class="header">
+  <div class="w-full">
+    <div class="max-w-full mx-auto px-0">
+      <div class="flex items-center justify-between px-4 py-3">
+
+        <!-- NAV TOGGLE (left) - changed to button to avoid navigation issues -->
+        <button
+          id="nav-toggle"
+          type="button"
+          (click)="onToggleSidebar()"
+          class="inline-flex items-center p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none"
+          aria-label="Toggle sidebar"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor"
+               class="bi bi-text-indent-left text-gray-500 dark:text-gray-300"
+               viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm.646 2.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1 0 .708l-2 2a.5.5 0 0 1-.708-.708L4.293 8 2.646 6.354a.5.5 0 0 1 0-.708zM7 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm-5 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"
+            />
+          </svg>
+        </button>
+        <!-- center placeholder -->
+        <div class="hidden lg:block"></div>
+        <!-- Right: theme & user dropdowns -->
+        <ul class="flex items-center space-x-3 ml-auto">
+          <li class="relative">
+            <details class="relative">
+              <summary class="inline-flex items-center rounded-full focus:outline-none cursor-pointer">
+                <div class="rounded-full overflow-hidden w-[46px] h-[46px] flex items-center justify-center">
+                  <ng-container *ngIf="user?.['avatarUrl']; else initialsTpl">
+                    <img alt="avatar" [src]="user?.['avatarUrl']" class="w-[46px] h-[46px] object-cover rounded-full" />
+                  </ng-container>
+
+                  <ng-template #initialsTpl>
+                    <div class="bg-[#8961f5] text-white rounded-full flex items-center justify-center w-[46px] h-[46px] font-semibold">
+                      {{ initials }}
+                    </div>
+                  </ng-template>
+                </div>
+              </summary>
+
+              <div class="absolute right-0 mt-2 w-60 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg py-2 z-50">
+                <div class="px-4 pb-0 pt-2">
+                  <div class="leading-tight">
+                    <h5 class="mb-1 text-sm font-semibold" *ngIf="displayName; else guestName">{{ displayName }}</h5>
+                    <ng-template #guestName>
+                      <h5 class="mb-1 text-sm font-semibold">Guest</h5>
+                    </ng-template>
+
+                    <a *ngIf="user?.email" class="text-sm text-gray-600 dark:text-gray-300" href="mailto:{{user?.email}}">{{ user?.email }}</a>
+                  </div>
+                  <div class="border-t border-gray-100 dark:border-gray-700 mt-3 mb-2"></div>
+                </div>
+
+                <ul class="flex flex-col">
+                  <!-- <li>
+                    <a class="px-4 py-2 flex items-center gap-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700" [routerLink]="['/home/updateprofile']">
+                      <i class="me-2 icon-xxs dropdown-item-icon" data-feather="user"></i>
+                      Edit Profile
+                    </a>
+                  </li> -->
+
+                  <li>
+                    <button class="w-full text-left px-4 py-2 flex items-center gap-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700" (click)="logout()">
+                      <i class="me-2 icon-xxs dropdown-item-icon" data-feather="power"></i>
+                      Sign Out
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

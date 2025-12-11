@@ -1,0 +1,150 @@
+<!-- src/app/notes-list/notes-list.component.html -->
+<div class="w-full px-4">
+  <!-- header row with status selector (improved) -->
+  <div class="flex items-center justify-end mb-4 gap-3">
+    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+      Status:
+    </label>
+
+    <div class="relative">
+      <select
+        class="appearance-none rounded-lg border border-gray-300 dark:border-gray-700
+               bg-white dark:bg-gray-900 text-sm px-4 py-2 pr-10
+               focus:outline-none focus:ring-2 focus:ring-[#D3A8E3]/40
+               shadow-sm hover:border-[#D3A8E3]"
+        [(ngModel)]="statusFilter"
+        (change)="onStatusChange()"
+      >
+        <option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</option>
+      </select>
+
+      <!-- custom dropdown arrow -->
+      <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+        ▼
+      </span>
+    </div>
+  </div>
+
+
+  <div *ngIf="loading" class="mb-3 text-sm text-gray-600">Loading notes...</div>
+  <div *ngIf="!loading && getFilteredNotes().length === 0" class="text-gray-500 mb-3 text-sm">No notes found for this project.</div>
+
+  <div *ngFor="let n of visibleNotes(); let i = index" class="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden mb-6">
+    <div class="p-4">
+      <!-- HEADER: only title (collapsed state shows title only) -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center">
+          <a
+            class="text-gray-900 dark:text-gray-100 text-lg mr-3 inline-flex items-center space-x-2"
+            href="#"
+            (click)="$event.preventDefault(); toggleExpand(n, i)"
+            [attr.aria-controls]="'noteCard' + (n.id != null ? n.id : i)"
+            [attr.aria-expanded]="isExpanded(n, i) ? 'true' : 'false'"
+          >
+            <!-- chevron icon rotates when expanded -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              [ngClass]="{ 'transform rotate-180': isExpanded(n,i) }"
+              class="w-4 h-4 text-gray-600 transition-transform"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+
+            <span class="font-medium">{{ n.name || 'Untitled' }}</span>
+            <span class="text-gray-500 ml-2 text-sm">({{ n.attachments?.length || 1 }})</span>
+          </a>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <div class="text-right">
+            <small class="text-gray-500 block">{{ (n.date || n.createdAt) | date:'short' }}</small>
+          </div>
+
+          <!-- Replace bootstrap dropdown with native <details> so it doesn't open automatically -->
+          <div *ngIf="isNoteOwner(n)" class="relative">
+            <details class="relative" role="menu" aria-label="Note actions">
+              <summary class="list-none cursor-pointer p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 inline-flex items-center" aria-haspopup="true" aria-expanded="false">
+                <!-- vertical three dots -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" class="text-gray-600" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.75"></circle>
+                  <circle cx="12" cy="12" r="1.75"></circle>
+                  <circle cx="12" cy="19" r="1.75"></circle>
+                </svg>
+              </summary>
+
+              <div class="absolute right-0 mt-2 w-44 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded shadow-lg z-50">
+                <a
+                  *ngIf="isNoteOwner(n)"
+                  class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  href="#!"
+                  (click)="onEdit(n); $event.preventDefault(); $event.stopPropagation();"
+                >
+                  <!-- optional icon -->
+                  <span class="mr-2">✏️</span>
+                  Edit this note
+                </a>
+
+                <a
+                  *ngIf="isNoteOwner(n)"
+                  class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  href="#!"
+                  (click)="onDelete(n); $event.preventDefault(); $event.stopPropagation();"
+                >
+                  <span class="mr-2">🗑️</span>
+                  Delete note
+                </a>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENT: only visible when expanded (moved here so collapsed shows title only) -->
+      <div *ngIf="isExpanded(n, i)" class="mt-4" [id]="'noteCard' + (n.id != null ? n.id : i)">
+        <div class="flex flex-wrap">
+          <div class="w-full">
+            <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded note-content border border-gray-100 dark:border-gray-700">
+              <small class="text-gray-500 block mb-3">
+                Added: {{ n.createdAt | date:'medium' }}
+                <span *ngIf="n.updatedAt"> • Updated: {{ n.updatedAt | date:'medium' }}</span>
+              </small>
+
+              <!-- show safeContent (table/audio preserved) or fallback to plain content -->
+              <div [innerHTML]="n?.['safeContent'] || n.content"></div>
+
+              <div class="mt-3 text-gray-500 text-sm">
+                <div *ngIf="n.zone">Zone: {{ n.zone }}</div>
+                <div *ngIf="n.status">Status: {{ n.status }}</div>
+              </div>
+
+              <div class="mt-3 flex justify-end gap-2">
+                <button *ngIf="isNoteOwner(n)" class="px-3 py-1.5 rounded border border-gray-300 text-sm text-gray-700 hover:bg-gray-50" (click)="onEdit(n); $event.stopPropagation()">Edit</button>
+                <button class="px-3 py-1.5 rounded border border-blue-300 text-sm text-blue-600 hover:bg-blue-50" (click)="toggleExpand(n, i); $event.stopPropagation()">
+                  {{ isExpanded(n, i) ? 'Hide' : 'Read more' }}
+                </button>
+                <button *ngIf="isNoteOwner(n)" class="px-3 py-1.5 rounded border border-red-300 text-sm text-red-600 hover:bg-red-50" (click)="onDelete(n); $event.stopPropagation()">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- show all toggle (applies to filtered count) -->
+  <div *ngIf="getFilteredNotes().length > initialVisible" class="text-center mb-3">
+    <button class="px-3 py-1.5 rounded bg-white border border-gray-200 text-sm hover:bg-gray-50" (click)="toggleShowAll()">
+      {{ showAllNotes ? 'Show less' : 'Show all' }}
+    </button>
+  </div>
+
+  <!-- pagination -->
+  <div class="flex justify-center mt-3" *ngIf="getFilteredNotes().length > limit">
+    <button class="px-3 py-1.5 rounded bg-white border border-gray-200 text-sm mr-2" [disabled]="offset===0" (click)="changePage(-1)">Prev</button>
+    <span class="self-center text-sm">Page {{ (offset/limit) + 1 }}</span>
+    <button class="px-3 py-1.5 rounded bg-white border border-gray-200 text-sm ml-2" [disabled]="(offset + limit) >= total" (click)="changePage(1)">Next</button>
+  </div>
+</div>

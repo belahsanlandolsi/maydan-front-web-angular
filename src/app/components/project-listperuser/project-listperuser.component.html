@@ -1,0 +1,226 @@
+<div class="app-content-area">
+  <div class="container mx-auto px-4">
+
+    <!-- Header Row -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div class="flex-1">
+        <div class="mb-4">
+          <h3 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            <span *ngIf="orgId">Projects & Templates for Organization</span>
+            <span *ngIf="!orgId">My Projects & Templates</span>
+          </h3>
+          <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">
+            <span *ngIf="!orgId">All your projects and templates</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls Row -->
+      <div class="flex gap-3 flex-wrap items-center justify-end">
+
+        <!-- Segmented Toggle -->
+        <div class="inline-flex rounded-full overflow-hidden border border-[#8961f5]/20 shadow-sm">
+          <button
+            class="flex items-center gap-2 px-4 py-2 min-w-[86px] font-semibold text-[#8961f5] text-sm focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30"
+            [ngClass]="{'bg-[#8961f5]/10 text-[#8961f5] shadow-inner -translate-y-1': viewMode==='both'}"
+            (click)="setView('both')"
+            role="tab"
+            [attr.aria-pressed]="viewMode==='both'"
+          >
+            <svg class="w-4 h-4" fill="#8961f5" viewBox="0 0 24 24">
+              <path d="M8 6H6V8H8V6Z"/>
+              <path d="M11 6H9V8H11V6Z"/>
+              <path d="M14 6H12V8H14V6Z"/>
+              <path d="M8 9H6V11H8V9Z"/>
+              <path d="M11 9H9V11H11V9Z"/>
+              <path d="M14 9H12V11H14V9Z"/>
+              <path d="M8 12H6V14H8V12Z"/>
+              <path d="M11 12H9V14H11V12Z"/>
+              <path d="M14 12H12V14H14V12Z"/>
+              <path d="M4 4H20V20H4V4Z" stroke="#8961f5" stroke-width="2" fill="none"/>
+            </svg>
+            <span class="hidden sm:inline">Both</span>
+          </button>
+
+          <button
+            class="flex items-center gap-2 px-4 py-2 min-w-[86px] font-semibold text-[#8961f5] text-sm focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30"
+            [ngClass]="{'bg-[#8961f5]/10 text-[#8961f5] shadow-inner -translate-y-1': viewMode==='projects'}"
+            (click)="setView('projects')"
+            role="tab"
+            [attr.aria-pressed]="viewMode==='projects'"
+          >
+            <svg class="w-4 h-4" fill="#8961f5" viewBox="0 0 24 24">
+              <path d="M3 7C3 5.89543 3.89543 5 5 5H9L11 7H19C20.1046 7 21 7.89543 21 9V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V7Z"/>
+            </svg>
+            <span class="hidden sm:inline">Projects</span>
+          </button>
+
+          <button
+            class="flex items-center gap-2 px-4 py-2 min-w-[86px] font-semibold text-[#8961f5] text-sm focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30"
+            [ngClass]="{'bg-[#8961f5]/10 text-[#8961f5] shadow-inner -translate-y-1': viewMode==='templates'}"
+            (click)="setView('templates')"
+            role="tab"
+            [attr.aria-pressed]="viewMode==='templates'"
+          >
+            <svg class="w-4 h-4" fill="#8961f5" viewBox="0 0 24 24">
+              <path d="M4 3h12l4 4v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/>
+            </svg>
+            <span class="hidden sm:inline">Templates</span>
+          </button>
+        </div>
+
+        <!-- Create Split Button -->
+        <div class="inline-flex items-center gap-2">
+          <button
+            class="flex items-center gap-2 px-4 py-2 rounded-full font-semibold bg-[#8961f5] text-white shadow hover:bg-[#6f47e1] transition"
+            type="button"
+            (click)="openCreate('project')"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" class="inline-block">
+              <path d="M8 4a.5.5 0 0 1 .5.5V7.5H11.5a.5.5 0 0 1 0 1H8.5V11.5a.5.5 0 0 1-1 0V8.5H4.5a.5.5 0 0 1 0-1H7.5V4.5A.5.5 0 0 1 8 4z"/>
+            </svg>
+            <span class="hidden sm:inline">Create</span>
+          </button>
+
+          <div class="relative">
+            <button
+              type="button"
+              class="px-3 py-2 rounded-full border border-[#8961f5] text-[#8961f5] focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30"
+              (click)="toggleCreateDropdown()"
+            >
+              <span class="sr-only">Toggle create menu</span>
+              ▼
+            </button>
+            <ul *ngIf="createDropdownOpen" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded shadow-lg z-50">
+              <li><a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700" (click)="$event.preventDefault(); openCreate('project')">Create Project</a></li>
+              <li><a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700" (click)="$event.preventDefault(); openCreate('template')">Create Template</a></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div *ngIf="!loading && !error && displayItems.length === 0" class="mb-4 p-4 bg-gray-100 dark:bg-gray-800 rounded text-gray-500 dark:text-gray-400">
+      <span *ngIf="orgId">No projects or templates found for this organization.</span>
+      <span *ngIf="!orgId">You have no projects or templates yet.</span>
+    </div>
+
+    <!-- List -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <ng-container *ngIf="!loading && displayItems.length">
+        <div *ngFor="let it of displayItems" class="project-card cursor-pointer h-full" (click)="chooseItem(it)">
+          <div class="flex items-start gap-3 p-4 relative">
+            <button *ngIf="it.__type==='template' && isOwnerTemplate(it)"
+              (click)="$event.stopPropagation(); openCreate('template', it)"
+              class="absolute top-2 right-2 p-1 rounded bg-white border shadow-sm text-gray-700 hover:bg-gray-50 transition">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/>
+              </svg>
+            </button>
+
+            <div class="project-avatar flex-shrink-0">
+              <div class="project-icon rounded-full flex items-center justify-center">
+                <ng-container *ngIf="it.__type==='project'">
+                  <svg width="22" height="22" fill="#8961f5" viewBox="0 0 24 24"><path d="M3 7C3 5.89543 3.89543 5 5 5H9L11 7H19C20.1046 7 21 7.89543 21 9V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V7Z"/></svg>
+                </ng-container>
+                <ng-container *ngIf="it.__type==='template'">
+                  <svg width="22" height="22" fill="#8961f5" viewBox="0 0 24 24"><path d="M4 3h12l4 4v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg>
+                </ng-container>
+              </div>
+            </div>
+
+            <div class="flex-1">
+              <div class="flex justify-between items-start mb-1">
+                <h5 class="project-title text-gray-900 dark:text-gray-100 font-bold" title="{{ it.name }}">{{ it.name }}</h5>
+                <small class="created-date text-gray-500 dark:text-gray-400">{{ it.createdAt ? (it.createdAt | date:'mediumDate') : '—' }}</small>
+              </div>
+              <p class="project-desc text-gray-500 dark:text-gray-400 mb-2 truncate" title="{{ it.description }}">
+                {{ it.description || (it.__type==='template' ? 'No description' : 'No description provided.') }}
+              </p>
+              <div class="flex flex-wrap gap-1 mt-1">
+                <small class="badge bg-[#8961f5]/20 text-[#8961f5] px-2 py-1 rounded">{{ it.__type | uppercase }}</small>
+                <ng-container *ngIf="it.tags && it.tags.length">
+                  <small *ngFor="let t of it.tags" class="badge bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded">{{ t }}</small>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+  </div>
+</div>
+
+<!-- BACKDROP (shows when panel open, click to close) -->
+<div
+  class="fixed inset-0 bg-black bg-opacity-40 z-40 transition-opacity"
+  *ngIf="createPanelOpen"
+  (click)="closeOffcanvas()"
+></div>
+
+<!-- Offcanvas (slide panel) -->
+<div
+  id="offcanvasRight"
+  class="offcanvas offcanvas-end fixed top-0 right-0 h-full w-full md:w-[600px] bg-white dark:bg-gray-900 shadow-lg z-50 transform transition-transform"
+  [class.translate-x-full]="!createPanelOpen"
+  [class.translate-x-0]="createPanelOpen"
+  [class.pointer-events-none]="!createPanelOpen"
+  [attr.aria-hidden]="!createPanelOpen"
+>
+  <div class="p-6 flex flex-col h-full overflow-y-auto">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-semibold">
+        {{ editingTemplateId ? 'Edit Template' : (creatingType==='project' ? 'Create Project' : 'Create Template') }}
+      </h3>
+      <button class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-200" (click)="closeOffcanvas()">&times;</button>
+    </div>
+
+    <!-- Project Form -->
+    <form *ngIf="creatingType==='project'" #createProjectForm="ngForm" (ngSubmit)="onCreateProjectSubmit(createProjectForm)" class="space-y-4">
+      <div>
+        <label class="block text-gray-700 dark:text-gray-300 font-medium">Name <span class="text-red-500">*</span></label>
+        <input type="text" name="name" ngModel required class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30 transition" placeholder="Enter project name"/>
+      </div>
+      <div>
+        <label class="block text-gray-700 dark:text-gray-300 font-medium">Description</label>
+        <textarea name="description" ngModel rows="4" class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30 transition" placeholder="Project description"></textarea>
+      </div>
+      <input type="hidden" name="organizationId" [ngModel]="orgId"/>
+      <div *ngIf="createError" class="text-red-600">{{ createError }}</div>
+      <div class="flex gap-2">
+        <button type="submit" class="px-4 py-2 rounded-lg bg-[#8961f5] text-white hover:bg-[#6f47e1] transition">Create</button>
+        <button type="button" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition" (click)="closeOffcanvas()">Close</button>
+      </div>
+    </form>
+
+    <!-- Template Form -->
+    <form *ngIf="creatingType==='template'" #createTemplateForm="ngForm" (ngSubmit)="onCreateTemplateSubmit(createTemplateForm)" class="space-y-4">
+      <div>
+        <label class="block text-gray-700 dark:text-gray-300 font-medium">Name <span class="text-red-500">*</span></label>
+        <input name="name" [(ngModel)]="templateFormModel.name" required type="text" class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30 transition" placeholder="Enter template name"/>
+      </div>
+      <div>
+        <label class="block text-gray-700 dark:text-gray-300 font-medium">Description</label>
+        <textarea name="description" [(ngModel)]="templateFormModel.description" rows="3" class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30 transition" placeholder="Description"></textarea>
+      </div>
+      <div>
+        <label class="block text-gray-700 dark:text-gray-300 font-medium">Content (JSON) <span class="text-red-500">*</span></label>
+        <textarea name="content" [(ngModel)]="templateFormModel.content" required rows="6" class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30 transition" placeholder='{"blocks": ...}'></textarea>
+        <div class="text-gray-500 text-sm">Provide valid JSON (it will be validated client-side).</div>
+      </div>
+      <div>
+        <label class="block text-gray-700 dark:text-gray-300 font-medium">Tags (comma separated)</label>
+        <input name="tags" [(ngModel)]="templateFormModel.tags" type="text" class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#8961f5]/30 transition" placeholder="tag1, tag2"/>
+      </div>
+      <input type="hidden" name="organization_id" [ngModel]="orgId"/>
+      <div *ngIf="createError" class="text-red-600">{{ createError }}</div>
+      <div class="flex gap-2">
+        <button type="submit" class="px-4 py-2 rounded-lg bg-[#8961f5] text-white hover:bg-[#6f47e1] transition">{{ editingTemplateId ? 'Save changes' : 'Create Template' }}</button>
+        <button type="button" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition" (click)="closeOffcanvas()">Close</button>
+      </div>
+    </form>
+  </div>
+</div>

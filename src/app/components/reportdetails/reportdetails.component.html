@@ -1,0 +1,185 @@
+<div class="app-content-area">
+  <div class="container mx-auto px-4">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div>
+        <h3 class="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-1">
+          {{ generatedReport?.name || report?.name || 'Report details' }}
+        </h3>
+        <small class="text-gray-500 dark:text-gray-400">
+          {{ report?.createdAt ? (report?.createdAt | date:'medium') : '' }}
+          <span *ngIf="report?.status"> • {{ report?.status }}</span>
+        </small>
+      </div>
+
+      <div class="flex gap-2 items-center">
+        <button
+          class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition flex items-center gap-2"
+          (click)="onDownload()"
+          [disabled]="downloading"
+          title="Open the generated PDF (if ready)"
+        >
+          <svg *ngIf="!downloading" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v12m0 0l4-4m-4 4l-4-4"></path>
+          </svg>
+          <span *ngIf="downloading" class="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-700 dark:border-gray-200"></span>
+          Open PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading / Error -->
+    <div *ngIf="loading" class="flex justify-center py-10">
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500"></div>
+    </div>
+    <div *ngIf="error" class="mb-4 rounded-lg bg-red-50 border border-red-100 text-red-700 px-4 py-3">
+      {{ error }}
+    </div>
+
+    <!-- MAIN: two main cards -->
+    <div *ngIf="!loading && report" class="grid grid-cols-1 gap-6">
+
+      <!-- TOP CARD: daily / status / year / date / project / org -->
+      <section class="rounded-lg shadow-sm bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+              Daily Report
+            </div>
+            <div class="mt-2 text-2xl font-bold text-gray-900 dark:text-gray-50">
+              {{ generatedReport?.name || report?.name }}
+            </div>
+       
+          </div>
+
+          <div class="flex items-center gap-6">
+            <!-- status badge -->
+            <div class="text-right">
+              <div class="text-sm text-gray-500 dark:text-gray-400">Status</div>
+              <div class="mt-1">
+                <span
+                  class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold"
+                  [ngClass]="{
+                    'bg-green-100 text-green-800 dark:text-green-200': (generatedReport?.status || report?.status) === 'published',
+                    'bg-yellow-100 text-yellow-800 dark:text-yellow-200': (generatedReport?.status || report?.status) === 'draft',
+                    'bg-gray-100 text-gray-700 dark:text-gray-300': !(generatedReport?.status || report?.status)
+                  }"
+                >
+                  {{ generatedReport?.status || report?.status || '—' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- year / date -->
+            <div class="text-right">
+              <div class="text-sm text-gray-500 dark:text-gray-400">Year</div>
+              <div class="mt-1 text-2xl font-bold text-gray-800 dark:text-gray-100">
+                {{ getReportYear() || (generatedReport?.created_at ? (generatedReport.created_at | date:'yyyy') : (generatedReport?.createdAt ? (generatedReport.createdAt | date:'yyyy') : '—')) }}
+              </div>
+              <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                {{ parsedSummary?.range ? formatRange(parsedSummary.range) : (generatedReport?.created_at ? (generatedReport.created_at | date:'medium') : '') }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTENT CARD: grouped sections (tasks/challenges/pending), then other sections -->
+      <section class="rounded-lg shadow-sm bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 p-6">
+
+        <!-- Actions row (Generate / Generate & Download) -->
+        <div class="flex items-center gap-3 mb-5">
+          <button
+            class="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition flex items-center gap-2"
+            (click)="generateFromNotes()"
+            [disabled]="generateFromNotesLoading"
+          >
+            <span *ngIf="generateFromNotesLoading" class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+            <svg *ngIf="!generateFromNotesLoading" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linejoin="round" stroke-linecap="round" stroke-width="2" d="M12 5v14M5 12h14"/>
+            </svg>
+            Generate from notes
+          </button>
+
+          <button
+            class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-2"
+            (click)="generateAndDownloadPdf()"
+            [disabled]="pdfLoading || pdfDownloadInProgress"
+            title="Request generation and download PDF"
+          >
+            <span *ngIf="pdfLoading || pdfDownloadInProgress" class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+            <svg *ngIf="!(pdfLoading || pdfDownloadInProgress)" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linejoin="round" stroke-linecap="round" stroke-width="2" d="M12 3v12M8 11l4 4 4-4"/>
+            </svg>
+            Generate & Download PDF
+          </button>
+
+          <div class="ml-auto text-sm text-gray-500 dark:text-gray-400">
+            <span *ngIf="pdfStatus">{{ pdfStatus }}</span>
+            <span *ngIf="!pdfStatus && generatedReport">Last generated: {{ generatedReport?.updated_at ? (generatedReport.updated_at | date:'short') : (generatedReport?.created_at ? (generatedReport.created_at | date:'short') : '—') }}</span>
+          </div>
+        </div>
+
+        <!-- Tasks & Challenges grouped (STACKED vertically) -->
+        <div *ngIf="getSectionHtml('tasksCompleted') || getSectionHtml('challenges') || getSectionHtml('pendingTasks')" class="mb-6">
+          <div class="space-y-4">
+            <!-- Tasks Completed -->
+            <div *ngIf="getSectionHtml('tasksCompleted')" class="p-4 border rounded bg-gray-50 dark:bg-gray-800">
+              <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+                {{ getSection('tasksCompleted')?.title || 'Tasks Completed Today' }}
+              </div>
+              <div class="text-sm text-gray-700 dark:text-gray-200" [innerHTML]="getSectionHtml('tasksCompleted')"></div>
+            </div>
+
+            <!-- Challenges -->
+            <div *ngIf="getSectionHtml('challenges')" class="p-4 border rounded bg-gray-50 dark:bg-gray-800">
+              <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+                {{ getSection('challenges')?.title || 'Challenges Faced' }}
+              </div>
+              <div class="text-sm text-gray-700 dark:text-gray-200" [innerHTML]="getSectionHtml('challenges')"></div>
+            </div>
+
+            <!-- Pending Tasks -->
+            <div *ngIf="getSectionHtml('pendingTasks')" class="p-4 border rounded bg-gray-50 dark:bg-gray-800">
+              <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+                {{ getSection('pendingTasks')?.title || 'Pending Tasks for Tomorrow' }}
+              </div>
+              <div class="text-sm text-gray-700 dark:text-gray-200" [innerHTML]="getSectionHtml('pendingTasks')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Other sections in a single stacked area -->
+        <div *ngIf="sanitizedSections?.length" class="mb-6">
+          <div class="space-y-6">
+            <div *ngFor="let s of sanitizedSections" [hidden]="s.key === 'tasksCompleted' || s.key === 'challenges' || s.key === 'pendingTasks'">
+              <div class="p-4 border rounded bg-gray-50 dark:bg-gray-800">
+                <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">{{ s.title }}</div>
+                <div class="text-sm text-gray-700 dark:text-gray-200" [innerHTML]="s.html"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes list (titles + content only) -->
+        <div *ngIf="generatedReport?.notes?.length" class="mb-2">
+          <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3">Notes</div>
+          <div class="space-y-3">
+            <div *ngFor="let n of generatedReport.notes" class="p-3 border rounded bg-gray-50 dark:bg-gray-800">
+              <div *ngIf="n.title || n.name" class="text-sm font-medium text-gray-700 dark:text-gray-200">{{ n.title || n.name }}</div>
+              <div *ngIf="n.content" class="mt-2 text-sm text-gray-700 dark:text-gray-200 whitespace-pre-line">{{ n.content }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metadata fallback (hidden if empty) -->
+        <div *ngIf="generatedReport?.metadata" class="mt-4">
+          <div class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Metadata</div>
+          <pre class="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 p-3 rounded overflow-auto">{{ generatedReport.metadata | json }}</pre>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</div>

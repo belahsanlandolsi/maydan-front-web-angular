@@ -1,0 +1,388 @@
+<!-- src/app/components/organisationlist/organisationlist.component.html -->
+<div class="app-content-area">
+  <div class="container-fluid px-4 mx-auto">
+    <!-- Header (unchanged) -->
+    <div class="bg-[color:var(--dashui-body-bg,#f8fafc)] -mx-6 mt-[-1.5rem] pt-6 mb-6 p-0">
+      <div class="w-full">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-6 px-6">
+          <div class="mb-6 lg:mb-0 flex items-center gap-4">
+            <div class="ms-4">
+              <h1 class="mb-0 text-2xl font-semibold text-[#8b61f3]">Organization</h1>
+              <span class="text-sm text-gray-600 dark:text-gray-300">{{ org?.['shortDescription'] || '' }}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center">
+            <div class="flex items-center space-x-2 mr-2">
+              <ng-container *ngFor="let m of (assignedUsers | slice:0:4); let idx = index">
+                <span class="inline-flex items-center justify-center rounded-full h-10 w-10 bg-white overflow-hidden shadow-sm" title="{{ m.name || m.email }}">
+                  <ng-container *ngIf="m?.['avatarUrl']; else initialsTop">
+                    <img [src]="m?.['avatarUrl']" alt="avatar" class="h-10 w-10 object-cover rounded-full" />
+                  </ng-container>
+                  <ng-template #initialsTop>
+                    <span class="inline-flex items-center justify-center rounded-full h-10 w-10 bg-gray-100 text-gray-800 font-semibold">
+                      {{ ((m.name || m.email || 'U').charAt(0) || 'U') | uppercase }}
+                    </span>
+                  </ng-template>
+                </span>
+              </ng-container>
+
+              <span *ngIf="(org?.membersCount || 0) > 4" class="inline-flex items-center justify-center rounded-full h-10 w-10 bg-gray-100 text-gray-800 font-semibold">
+                {{ '+' + ((org?.membersCount || 0) - 4) }}
+              </span>
+            </div>
+
+            <ng-container *ngIf="!org && isManager">
+              <button class="inline-flex items-center gap-2 bg-[#8961f5] text-white px-3 py-2 rounded-md" (click)="openEditForm()">
+                <i class="bi bi-plus-lg me-1"></i><span>Add Organization</span>
+              </button>
+            </ng-container>
+
+            <ng-container *ngIf="org">
+              <button class="inline-flex items-center justify-center h-10 w-10 rounded-full bg-white border border-dashed text-gray-700 hover:bg-gray-50 ms-2" (click)="openAssignUserModal()">+</button>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="px-6">
+          <ul class="flex space-x-3 border-b pb-2">
+            <li class="nav-item ms-0 me-3"><a class="text-sm font-semibold text-[#374151]">Overview</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div *ngIf="org; else noOrgTemplate" class="w-full">
+      <!-- Organization card (unchanged) -->
+      <div class="card mb-5 org-card border-0 shadow-sm bg-white dark:bg-gray-800 rounded-lg overflow-hidden">
+        <div class="card-body p-4">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+            <div class="xl:col-span-8">
+              <!-- left details -->
+              <div class="flex items-start gap-4">
+                <div class="flex-shrink-0">
+                  <div class="flex items-center justify-center rounded-xl bg-[#8961f5] text-white font-bold" style="width:80px; height:80px; font-size:2rem;">
+                    {{ org?.name?.charAt(0) || 'O' }}
+                  </div>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-start justify-between mb-2">
+                    <div>
+                      <h1 class="mb-1 font-bold text-gray-900 dark:text-gray-100 text-xl">{{ org?.name }}</h1>
+                      <div class="flex items-center gap-2 mb-3">
+                        <span class="inline-flex items-center gap-2 py-2 px-3 rounded-md text-sm"
+                              [ngClass]="{
+                                'bg-green-50 text-green-700': org?.plan === 'FREE',
+                                'bg-yellow-50 text-yellow-700': org?.plan === 'PRO',
+                                'bg-blue-50 text-blue-700': org?.plan === 'BUSINESS',
+                                'bg-gray-100 text-gray-700': !org?.plan }">
+                          <i class="bi me-1" [class.bi-gift]="org?.plan === 'FREE'" [class.bi-star]="org?.plan === 'PRO'" [class.bi-award]="org?.plan === 'BUSINESS'"></i>
+                          {{ org?.plan || 'Free' }} Plan
+                        </span>
+                        <span class="inline-flex items-center gap-2 py-2 px-3 rounded-md text-sm"
+                              [ngClass]="{
+                                'bg-emerald-50 text-emerald-700': org?.status === 'ACTIVE' || org?.status === 'active',
+                                'bg-amber-50 text-amber-700': org?.status === 'PENDING' || org?.status === 'pending',
+                                'bg-rose-50 text-rose-700': org?.status === 'INACTIVE' || org?.status === 'inactive'}">
+                          <i class="bi bi-circle-fill me-1" style="font-size:0.55rem;"></i>
+                          {{ org?.status || 'ACTIVE' }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="text-gray-600 dark:text-gray-300 mb-4">{{ org?.['description'] || 'Manage your organization settings and members' }}</p>
+                  <!-- stats -->
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                      <i class="bi bi-people-fill fs-5 me-2 text-[#8961f5]"></i>
+                      <div class="text-start"><div class="font-semibold text-lg">{{ showCount(org?.membersCount) }}</div><small class="text-gray-500">Members</small></div>
+                    </div>
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                      <i class="bi bi-folder-fill fs-5 me-2 text-[#8961f5]"></i>
+                      <div class="text-start"><div class="font-semibold text-lg">{{ showCount(org?.projectsCount) }}</div><small class="text-gray-500">Projects</small></div>
+                    </div>
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                      <i class="bi bi-file-earmark-text-fill fs-5 me-2 text-[#8961f5]"></i>
+                      <div class="text-start"><div class="font-semibold text-lg">{{ showCount(org?.templatesCount) }}</div><small class="text-gray-500">Templates</small></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="xl:col-span-4">
+              <div class="h-full border-l xl:pl-4">
+                <div class="mb-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <h6 class="mb-0 text-gray-500">Team Members</h6>
+                    <span class="inline-flex items-center bg-gray-100 text-gray-700 px-2 py-1 rounded-md text-sm">{{ org?.membersCount || 0 }}</span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3 mb-3">
+                    <ng-container *ngFor="let member of (assignedUsers | slice:0:8); let i = index">
+                      <div class="flex items-center justify-center rounded-full text-white font-semibold" [attr.title]="member.name || member.email" [style.background]="getSafeAvatarColor(member.id, i)" style="width:56px; height:56px; font-size:1.1rem;">
+                        <span class="leading-none">{{ ((member.name || member.email) || 'U').charAt(0).toUpperCase() }}</span>
+                      </div>
+                    </ng-container>
+
+                    <div *ngIf="(org?.membersCount || 0) > 8" class="flex items-center justify-center rounded-full bg-gray-100 text-gray-600" style="width:56px; height:56px; font-size:1.05rem;">
+                      +{{ (org?.membersCount || 0) - 8 }}
+                    </div>
+                  </div>
+
+                  <button class="w-full inline-flex items-center justify-center gap-2 border border-gray-300 rounded-md py-2 text-sm text-gray-700 hover:bg-gray-50" (click)="openAssignUserModal()">
+                    <i class="bi bi-plus-circle me-1"></i> Manage Members
+                  </button>
+
+                  <div class="mt-3">
+                    <button class="w-full inline-flex items-center justify-center gap-2 border border-gray-300 rounded-md py-2 text-sm text-gray-700 hover:bg-gray-50" type="button" (click)="goToOrgProjects(org?.id, org?.name)">
+                      <i class="bi bi-folder-fill me-1"></i> View Projects
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid">
+                  <button class="w-full bg-[#8961f5] hover:bg-[#7a4ced] text-white py-2 rounded-md shadow-sm" (click)="openEditForm()">
+                    <i class="bi bi-pencil-square me-2"></i> Edit Organization
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- end card -->
+    </div>
+
+    <!-- no organization -->
+    <ng-template #noOrgTemplate>
+      <div class="w-full">
+        <div class="card mb-5 border-0 shadow-sm bg-white rounded-lg">
+          <div class="card-body p-4 text-center">
+            <h3 class="mb-2 text-lg font-semibold">You don't have an organization yet</h3>
+            <p class="text-gray-500 mb-4">Create an organization to manage projects, templates and members.</p>
+
+            <!-- Informative state while waiting for backend/finalization -->
+            <div *ngIf="pollingForOrg" class="mb-3 text-sm text-gray-700">
+              Finalizing your payment... waiting for the organization to be created. <span class="inline-block animate-pulse">⏳</span>
+            </div>
+
+            <div *ngIf="!pollingForOrg && sessionDraftExists && !org" class="mb-3 text-sm text-gray-600">
+              Payment completed? If your browser doesn't show the organization automatically, wait a few seconds or refresh the page. (Server webhook may still be processing.)
+            </div>
+
+            <div class="flex justify-center items-center gap-2">
+              <button class="bg-[#8961f5] text-white px-4 py-2 rounded-md shadow-sm" (click)="openEditForm()">
+                <i class="bi bi-plus-lg me-1"></i> Create Organization
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+
+  </div>
+</div>
+
+<!-- Backdrop -->
+<div *ngIf="offcanvasOpen || modalOpen" class="fixed inset-0 bg-black bg-opacity-50 z-40" (click)="closeBothPanels()" aria-hidden="true"></div>
+
+<!-- Offcanvas form (unchanged) -->
+<div id="offcanvasRight" class="fixed top-0 right-0 h-full z-50 transform transition-transform duration-300 ease-in-out" [ngClass]="offcanvasOpen ? 'translate-x-0' : 'translate-x-full'" style="width: 500px;" role="dialog" [attr.aria-modal]="offcanvasOpen ? 'true' : 'false'">
+  <div class="h-full overflow-y-auto bg-white dark:bg-gray-900 shadow-lg p-6">
+    <div class="flex items-center justify-between border-b pb-3 mb-4">
+      <h3 class="text-lg font-bold">
+        <i class="bi me-2" [class.bi-building]="!org" [class.bi-pencil-square]="org"></i>
+        {{ org ? 'Edit' : 'Create' }} Organization
+      </h3>
+      <button type="button" class="text-gray-500 hover:text-gray-700 text-2xl leading-none" (click)="closeOffcanvas()">✕</button>
+    </div>
+
+    <div class="container pt-1">
+      <form [formGroup]="createForm" (ngSubmit)="submitCreate()" (keydown.enter)="$event.preventDefault()" novalidate>
+        <div class="grid grid-cols-1 gap-4">
+          <!-- Name -->
+          <div>
+            <label class="block text-sm font-semibold">Organization Name <span class="text-rose-600">*</span></label>
+            <input formControlName="name" type="text" class="w-full rounded-md border border-gray-300 px-3 py-2" placeholder="Enter organization name" required>
+            <div class="text-red-600 mt-1 text-sm" *ngIf="createForm.controls['name'].touched && createForm.controls['name'].invalid">
+              <small *ngIf="createForm.controls['name'].errors?.['required']">Name is required</small>
+              <small *ngIf="createForm.controls['name'].errors?.['minlength']">Min 2 characters</small>
+            </div>
+          </div>
+
+          <!-- Notifications -->
+          <div>
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+              <div>
+                <label class="block text-sm font-semibold mb-1">Notifications</label>
+                <small class="text-gray-500 block">Enable or disable organization notifications</small>
+              </div>
+              <div class="flex items-center">
+                <input class="form-check-input h-6 w-11 rounded-full" type="checkbox" formControlName="notificationsEnabled" (change)="onNotificationsToggle()" />
+                <label class="ml-3 text-sm">
+                  <span *ngIf="createForm.value.notificationsEnabled" class="font-semibold">ON</span>
+                  <span *ngIf="!createForm.value.notificationsEnabled" class="font-semibold">OFF</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Retention -->
+          <div>
+            <label class="block text-sm font-semibold">Retention (days)</label>
+            <input formControlName="retention" type="number" min="1" class="w-full rounded-md border border-gray-300 px-3 py-2" placeholder="Enter retention days">
+            <small class="text-gray-500">Data retention policy in days</small>
+          </div>
+
+          <!-- Plan -->
+          <div>
+            <label class="block text-sm font-semibold mb-3">Plan</label>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <button type="button" class="w-full py-3 rounded-md flex flex-col items-center justify-center" [ngClass]="selectedPlan !== 'FREE' ? 'border border-gray-300 bg-white' : 'bg-[#8961f5] text-white'" (click)="selectPlan('FREE')">
+                  <i class="bi bi-gift text-2xl"></i><span>Free</span>
+                </button>
+              </div>
+              <div>
+                <button type="button" class="w-full py-3 rounded-md flex flex-col items-center justify-center" [ngClass]="selectedPlan !== 'PRO' ? 'border border-gray-300 bg-white' : 'bg-[#8961f5] text-white'" (click)="selectPlan('PRO')">
+                  <i class="bi bi-star text-2xl"></i><span>Pro</span>
+                </button>
+              </div>
+              <div>
+                <button type="button" class="w-full py-3 rounded-md flex flex-col items-center justify-center" [ngClass]="selectedPlan !== 'BUSINESS' ? 'border border-gray-300 bg-white' : 'bg-[#8961f5] text-white'" (click)="selectPlan('BUSINESS')">
+                  <i class="bi bi-award text-2xl"></i><span>Business</span>
+                </button>
+              </div>
+            </div>
+            <input type="hidden" formControlName="plan" />
+          </div>
+
+          <!-- Payment card (shown whenever PRO selected) -->
+          <div *ngIf="selectedPlan === 'PRO'" class="p-3 border rounded-md bg-yellow-50">
+            <div class="flex items-start gap-3">
+              <div class="flex-1 text-sm">
+                <div class="font-semibold">Pro plan requires payment</div>
+                <div class="text-xs text-gray-700 mt-1">You'll be redirected to Stripe to complete payment.</div>
+                <div class="text-xs text-gray-500 mt-2">Price: <strong>$9 / month</strong> (example)</div>
+              </div>
+              <div class="flex flex-col gap-2">
+                <button (click)="confirmPaymentIntent()" type="button" class="px-3 py-2 rounded-md bg-[#8961f5] text-white text-sm" [disabled]="paymentLoading">
+                  <span *ngIf="paymentLoading" class="inline-block animate-spin mr-2">⏳</span>
+                  Proceed to payment
+                </button>
+                <button (click)="cancelPaymentIntent()" type="button" class="px-3 py-2 rounded-md border text-sm" [disabled]="paymentLoading">Cancel</button>
+              </div>
+            </div>
+            <div *ngIf="paymentError" class="mt-3 text-sm text-rose-700">{{ paymentError }}</div>
+          </div>
+
+          <!-- Footer -->
+          <div class="flex justify-end gap-2 pt-3 border-t pt-4">
+            <button type="button" class="px-4 py-2 rounded-md border border-gray-300 bg-white" (click)="closeOffcanvas()">Cancel</button>
+
+            <ng-container *ngIf="selectedPlan === 'PRO'; else normalSubmitBtn">
+              <button type="button" class="px-4 py-2 rounded-md bg-[#8961f5] text-white" (click)="confirmPaymentIntent()" [disabled]="paymentLoading">
+                <span *ngIf="paymentLoading" class="inline-block animate-spin mr-2">⏳</span> Proceed to payment
+              </button>
+            </ng-container>
+
+            <ng-template #normalSubmitBtn>
+              <button type="submit" class="px-4 py-2 rounded-md bg-[#8961f5] text-white" [disabled]="creating">
+                <span *ngIf="creating" class="inline-block animate-spin mr-2">⏳</span> {{ org ? 'Update' : 'Create' }}
+              </button>
+            </ng-template>
+          </div>
+
+          <div *ngIf="createError" class="mt-3">
+            <div class="bg-rose-50 border border-rose-200 text-rose-800 p-3 rounded-md flex items-center gap-2">
+              <i class="bi bi-exclamation-triangle"></i><div>{{ createError }}</div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Invite / Assign Members Modal -->
+<div id="inviteMemberModal" class="fixed inset-0 z-50 flex items-center justify-center px-4" *ngIf="modalOpen" role="dialog" aria-modal="true">
+  <div class="bg-white dark:bg-gray-900 rounded-lg shadow-lg w-full max-w-2xl overflow-hidden z-50">
+    <div class="flex items-center justify-between px-4 py-3 border-b">
+      <h4 class="mb-0 text-lg font-semibold">Invite / Assign Members</h4>
+      <button class="text-gray-500 hover:text-gray-700 px-2 py-1" (click)="closeAssignUserModal()">✕</button>
+    </div>
+
+    <div class="p-4 max-h-[60vh] overflow-y-auto">
+      <div class="mb-3">
+        <input type="search" class="w-full rounded-md border border-gray-300 px-3 py-2" placeholder="Search users by name or email..." [(ngModel)]="searchQuery" (input)="searchUsers()">
+      </div>
+
+      <div class="flex items-center mb-3">
+        <div class="text-sm font-medium">Members:</div>
+        <div class="ml-2 flex items-center">
+          <div class="flex space-x-2">
+            <ng-container *ngFor="let m of (assignedUsers | slice:0:3); let ai = index">
+              <span class="inline-flex items-center justify-center rounded-full h-8 w-8 bg-gray-100">
+                <ng-container *ngIf="m?.['avatarUrl']; else initialsAssigned">
+                  <img [src]="m?.['avatarUrl']" alt="avatar" class="h-8 w-8 object-cover rounded-full" />
+                </ng-container>
+                <ng-template #initialsAssigned>
+                  <span class="inline-flex items-center justify-center rounded-full h-8 w-8 bg-gray-100 text-gray-800 font-semibold">{{ ((m.name || m.email || 'U').charAt(0) || 'U') | uppercase }}</span>
+                </ng-template>
+              </span>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="modalLoading" class="text-center py-5"><div class="animate-pulse">Loading users...</div></div>
+
+      <div *ngIf="!modalLoading">
+        <div *ngIf="!searchLoading && searchedUsers.length === 0 && searchQuery" class="text-center py-4">
+          <div class="mb-3 text-2xl">🙁</div><p class="text-gray-500 mb-0">No users found matching "{{ searchQuery }}"</p>
+        </div>
+
+        <div *ngIf="!searchLoading && searchedUsers.length === 0 && !searchQuery" class="text-center py-4">
+          <div class="mb-3 text-2xl">🔍</div><p class="text-gray-500 mb-0">No users loaded. Click "Refresh" or type to search.</p>
+        </div>
+
+        <div *ngIf="searchLoading" class="text-center py-4"><div class="animate-pulse inline-block mr-2">Searching users...</div></div>
+
+        <ul *ngIf="searchedUsers.length > 0" class="space-y-2">
+          <li *ngFor="let user of searchedUsers" class="py-2">
+            <div class="flex items-center justify-between">
+              <a href="#!" class="flex items-center gap-3 text-gray-800 dark:text-gray-100">
+                <div class="flex items-center gap-3">
+                  <div class="avatar avatar-md">
+                    <ng-container *ngIf="user?.['avatarUrl']; else initialsUser">
+                      <img [src]="user?.['avatarUrl']" alt="Image" class="h-12 w-12 object-cover rounded-full" />
+                    </ng-container>
+                    <ng-template #initialsUser>
+                      <div class="inline-flex items-center justify-center rounded-full h-12 w-12 bg-[#8961f5] text-white font-semibold">{{ ((user.name || user.email || 'U').charAt(0) || 'U') | uppercase }}</div>
+                    </ng-template>
+                  </div>
+
+                  <div>
+                    <h5 class="mb-0 font-medium">{{ user.name || 'Unknown User' }}</h5>
+                    <p class="mb-0 text-sm text-gray-500">{{ user.email }}</p>
+                  </div>
+                </div>
+              </a>
+
+              <div>
+                <button class="px-3 py-1 rounded-md text-sm" [ngClass]="isUserAssigned(user) ? 'bg-rose-600 text-white' : 'bg-gray-100 text-gray-800'" (click)="assignUserToOrganization(user)" [disabled]="assigningUserId === user.id">
+                  <span *ngIf="assigningUserId === user.id" class="inline-block animate-spin mr-2">⏳</span>
+                  {{ isUserAssigned(user) ? 'Remove' : 'Add' }}
+                </button>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="text-right mt-4"><button class="px-3 py-1 rounded-md bg-gray-200 text-gray-800" (click)="closeAssignUserModal()" type="button">Close</button></div>
+    </div>
+  </div>
+</div>
